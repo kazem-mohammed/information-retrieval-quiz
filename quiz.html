@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e6b5e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>كويز نظم حفظ واسترجاع المعلومات</title>
+<style>
+:root {
+  --q-bg: #f4f6f3;
+  --q-card: #ffffff;
+  --q-ink: #16241f;
+  --q-ink-2: #4d5f57;
+  --q-ink-3: #7d8b84;
+  --q-line: #e0e6e1;
+  --q-accent: #0e6b5e;
+  --q-accent-2: #0b5449;
+  --q-accent-soft: #e6f2ee;
+  --q-ok: #1b7a4b;
+  --q-ok-soft: #e7f5ec;
+  --q-bad: #b23a34;
+  --q-bad-soft: #fbeceb;
+  --q-warn: #8a5a10;
+  --q-warn-soft: #fdf3e2;
+  --q-radius: 16px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--q-bg);
+  color: var(--q-ink);
+  font-family: "SF Arabic", "Geeza Pro", "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+body { min-height: 100vh; }
+
+.q-wrap {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 0 16px calc(28px + env(safe-area-inset-bottom));
+}
+
+/* top bar */
+.q-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0 8px;
+}
+.q-topbar-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--q-ink-2);
+  letter-spacing: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.q-icon-btn {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--q-line);
+  background: var(--q-card);
+  color: var(--q-ink-2);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+.q-icon-btn:active { background: var(--q-accent-soft); }
+
+/* hero */
+.q-hero { padding: 6px 2px 18px; }
+.q-hero-kicker {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--q-accent);
+  background: var(--q-accent-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.q-hero-title {
+  font-size: 25px;
+  line-height: 1.25;
+  margin: 0 0 8px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.q-hero-sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--q-ink-2);
+  line-height: 1.55;
+}
+
+/* stats */
+.q-stat {
+  background: var(--q-card);
+  border: 1px solid var(--q-line);
+  border-radius: var(--q-radius);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.q-stat-row { display: flex; gap: 8px; }
+.q-pill {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  background: #f7f9f7;
+  border-radius: 12px;
+}
+.q-pill-n { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.q-pill-l { font-size: 11.5px; color: var(--q-ink-3); }
+.q-stat-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: #eef2ee;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.q-stat-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--q-accent);
+  transition: width .25s ease;
+}
+
+/* buttons */
+.q-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 56px;
+  padding: 13px 16px;
+  margin-bottom: 10px;
+  border-radius: var(--q-radius);
+  border: 1px solid transparent;
+  background: var(--q-card);
+  color: var(--q-ink);
+  text-align: right;
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.q-btn-main { font-size: 16.5px; font-weight: 700; }
+.q-btn-sub { font-size: 12.5px; color: var(--q-ink-3); font-weight: 400; }
+.q-btn-primary {
+  background: var(--q-accent);
+  border-color: var(--q-accent);
+  color: #fff;
+}
+.q-btn-primary .q-btn-sub { color: rgba(255,255,255,.78); }
+.q-btn-primary:active { background: var(--q-accent-2); }
+.q-btn-warn {
+  background: var(--q-warn-soft);
+  border-color: #f0dcb8;
+  color: var(--q-warn);
+}
+.q-btn-warn .q-btn-sub { color: #9a7233; }
+.q-btn-plain {
+  background: var(--q-card);
+  border-color: var(--q-line);
+}
+.q-btn-plain .q-btn-sub { color: var(--q-ink-3); }
+.q-btn-block { width: 100%; }
+.q-btn:disabled { opacity: .45; }
+
+.q-h2 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--q-ink-3);
+  margin: 20px 2px 10px;
+  letter-spacing: 0;
+}
+
+/* module cards */
+.q-modgrid { display: flex; flex-direction: column; gap: 10px; }
+.q-modcard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: var(--q-radius);
+  border: 1px solid var(--q-line);
+  background: var(--q-card);
+  text-align: right;
+  font-family: inherit;
+  cursor: pointer;
+}
+.q-modcard:active { background: #fafcfa; }
+.q-modname { font-size: 15.5px; font-weight: 700; color: var(--q-ink); }
+.q-moden { font-size: 12px; color: var(--q-ink-3); direction: ltr; text-align: right; }
+.q-modmeta { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.q-chip {
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f4f1;
+  color: var(--q-ink-2);
+}
+.q-chip-warn { background: var(--q-bad-soft); color: var(--q-bad); }
+
+.q-link-btn {
+  display: block;
+  margin: 18px auto 0;
+  padding: 10px;
+  background: none;
+  border: 0;
+  color: var(--q-ink-3);
+  font-family: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.q-foot {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--q-ink-3);
+}
+
+/* progress */
+.q-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0 12px;
+}
+.q-progress-line {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: #e6ebe6;
+  overflow: hidden;
+}
+.q-progress-fill {
+  height: 100%;
+  background: var(--q-accent);
+  border-radius: 999px;
+  transition: width .2s ease;
+}
+.q-progress-num {
+  direction: ltr;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--q-ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* question card */
+.q-card {
+  background: var(--q-card);
+  border: 1px solid var(--q-line);
+  border-radius: var(--q-radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.q-modtag {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--q-accent);
+  margin-bottom: 8px;
+}
+.q-qtext {
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--q-ink);
+  margin-bottom: 14px;
+}
+.q-qtext[dir="ltr"] {
+  text-align: left;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16.5px;
+  font-weight: 600;
+}
+
+.q-opts { display: flex; flex-direction: column; gap: 8px; }
+.q-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 11px 13px;
+  border-radius: 13px;
+  border: 1.5px solid var(--q-line);
+  background: #fdfefd;
+  color: var(--q-ink);
+  font-family: inherit;
+  font-size: 15px;
+  text-align: right;
+  cursor: pointer;
+}
+.q-opt:active { border-color: #b9cdc5; background: #f6faf8; }
+.q-letter {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #eef2ee;
+  color: var(--q-ink-2);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: system-ui, sans-serif;
+}
+.q-opt-text {
+  flex: 1;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-align: left;
+  line-height: 1.45;
+}
+.q-opts-tf .q-opt { justify-content: center; }
+.q-opts-tf .q-opt-text { flex: 0 0 auto; text-align: center; font-weight: 600; }
+
+.q-opt.is-correct {
+  border-color: var(--q-ok);
+  background: var(--q-ok-soft);
+}
+.q-opt.is-correct .q-letter { background: var(--q-ok); color: #fff; }
+.q-opt.is-wrong {
+  border-color: var(--q-bad);
+  background: var(--q-bad-soft);
+}
+.q-opt.is-wrong .q-letter { background: var(--q-bad); color: #fff; }
+.q-opt:disabled { cursor: default; opacity: 1; }
+.q-opt:disabled:not(.is-correct):not(.is-wrong) { color: var(--q-ink-3); }
+
+/* feedback */
+.q-feedback {
+  border-radius: var(--q-radius);
+  padding: 13px 15px;
+  margin-bottom: 12px;
+  border: 1px solid transparent;
+}
+.q-feedback.ok { background: var(--q-ok-soft); border-color: #bfe3cc; }
+.q-feedback.bad { background: var(--q-bad-soft); border-color: #f0cdcb; }
+.q-fb-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.q-fb-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ok .q-fb-icon { background: var(--q-ok); }
+.bad .q-fb-icon { background: var(--q-bad); }
+.q-fb-title { font-size: 14.5px; font-weight: 700; }
+.ok .q-fb-title { color: #145c39; }
+.bad .q-fb-title { color: #8c2b26; }
+.q-fb-why {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--q-ink);
+}
+.q-next { margin-top: 4px; }
+
+/* result */
+.q-result {
+  background: var(--q-card);
+  border: 1px solid var(--q-line);
+  border-radius: var(--q-radius);
+  padding: 22px 18px;
+  text-align: center;
+  margin-bottom: 6px;
+}
+.q-result-num {
+  font-size: 44px;
+  font-weight: 800;
+  color: var(--q-accent);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.q-result-line { font-size: 14px; color: var(--q-ink-2); margin-top: 4px; }
+.q-result-msg { font-size: 14px; color: var(--q-ink); margin-top: 10px; line-height: 1.6; }
+
+.q-wronglist { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.q-wrongitem {
+  background: var(--q-card);
+  border: 1px solid var(--q-line);
+  border-radius: 12px;
+  padding: 11px 13px;
+}
+.q-wrongq {
+  font-family: system-ui, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--q-ink);
+  text-align: left;
+}
+.q-wronga {
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--q-ok);
+  margin-top: 5px;
+  text-align: left;
+  font-weight: 600;
+}
+
+/* essay cards */
+.q-answer {
+  border-top: 1px dashed var(--q-line);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.q-ansline {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: left;
+  color: var(--q-ink);
+}
+.q-hint {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--q-warn-soft);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #6d4a12;
+}
+.q-hint-label {
+  font-weight: 700;
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--q-warn);
+}
+.q-nav { display: flex; gap: 8px; }
+.q-nav .q-btn { margin-bottom: 8px; align-items: center; }
+.q-nav-btn { flex: 1; min-height: 50px; justify-content: center; }
+
+/* diagram */
+.q-note {
+  font-size: 13px;
+  color: var(--q-warn);
+  background: var(--q-warn-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  line-height: 1.6;
+}
+.q-steplist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  counter-reset: step;
+}
+.q-step {
+  padding: 11px 13px;
+  background: #f7f9f7;
+  border-radius: 12px;
+  border-right: 3px solid var(--q-accent);
+}
+.q-step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.q-step-n {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--q-accent);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: system-ui, sans-serif;
+}
+.q-step-name {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--q-ink);
+  text-align: left;
+  line-height: 1.35;
+}
+.q-step-ar {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--q-ink-2);
+}
+.q-qtext-en {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--q-accent);
+  text-align: left;
+  margin: -6px 0 12px;
+}
+
+@media (min-width: 560px) {
+  .q-wrap { padding-left: 22px; padding-right: 22px; }
+  .q-hero-title { font-size: 28px; }
+  .q-qtext { font-size: 18px; }
+}
+
+
+/* Study PDFs */
+.q-pdf-wrap { max-width: 620px; margin: 0 auto; padding: 0 16px calc(28px + env(safe-area-inset-bottom)); }
+.q-pdf-card { background: var(--q-card); border: 1px solid var(--q-line); border-radius: var(--q-radius); padding: 16px; margin: 0 0 20px; }
+.q-pdf-heading { margin: 0 0 12px; color: var(--q-accent); font-size: 17px; line-height: 1.4; }
+.q-pdf-links { display: flex; flex-direction: column; gap: 8px; }
+.q-pdf-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 11px 13px; border: 1px solid var(--q-line); border-radius: 12px; background: #fdfefd; color: var(--q-ink); text-decoration: none; }
+.q-pdf-link:focus-visible { outline: 2px solid var(--q-accent); outline-offset: 2px; }
+.q-pdf-name { font-size: 14px; font-weight: 600; }
+.q-pdf-download { color: var(--q-accent); font-size: 13px; font-weight: 700; white-space: nowrap; }
+@media (min-width: 560px) { .q-pdf-wrap { padding-left: 22px; padding-right: 22px; } }
+</style>
+</head>
+<body>
+<div id="quiz-root"></div>
+<script>
+window.QUIZ = {
+  meta: {
+    title: "نظم حفظ واسترجاع المعلومات",
+    sub: "فاينل ٦٠ درجة — ٦٦ سؤال اختيار + ١٢ سؤال مقالي + الداياجرام",
+    source: "ملف المحاضرات، ١٧ صفحة، ٣ موديولز + درس Compute System"
+  },
+  modules: [
+    { id: "M1", name: "الموديول ١: مقدمة تخزين المعلومات", en: "Introduction to Information Storage" },
+    { id: "M2", name: "الموديول ٢: تقنيات المنصة الثالثة", en: "Third Platform Technologies" },
+    { id: "M3", name: "الموديول ٣: بيئة الداتا سنتر", en: "Data Center Environment" },
+    { id: "M4", name: "الدرس ٢: نظام الحوسبة", en: "Compute System" }
+  ],
+  mcq: [
+    { id: "M1-1", m: "M1", q: "What is the approximate annual generation of data in the digital universe?", o: ["4.4 megabytes", "4.4 trillion GB", "4.4 billion terabytes", "440 gigabytes"], a: 1, why: "الرقم في الملف: 4.4 trillion GB في السنة. خد بالك: C نفس القيمة بوحدة التيرابايت، والإجابة المعتمدة في الملف هي B." },
+    { id: "M1-2", m: "M1", q: "Which of the following is an example of unstructured data?", o: ["Spreadsheets", "Databases", "Text documents, PDFs, images, and videos", "Clickstream data"], a: 2, why: "ملفات ملهاش هيكل ثابت = unstructured. الجداول وقواعد البيانات structured، والكليك ستريم quasi-structured." },
+    { id: "M1-3", m: "M1", q: "Textual data with erratic formats that can be formatted with effort and software tools is known as:", o: ["Structured data", "Semi-structured data", "Quasi-structured data", "Unstructured data"], a: 2, why: "«erratic formats» + «formatted with effort and software tools» = quasi-structured (زي الكليك ستريم)." },
+    { id: "M1-4", m: "M1", q: "What is the definition of \"Information\"?", o: ["A collection of raw facts collected together without context", "Processed data that is presented in a specific context to enable useful interpretation and decision-making", "The hardware used to store files", "Software responsible for network communication"], a: 1, why: "Information = بيانات معالَجة ومعروضة في سياق معيّن تساعد على القرار. الخام بدون سياق ده Data." },
+    { id: "M1-5", m: "M1", q: "Which of the following storage devices is a flash-based storage device?", o: ["Hard Disk Drive (HDD)", "Solid State Drive (SSD)", "Blu-ray disc", "Magnetic tape"], a: 1, why: "SSD فلاش ومفيش فيه أجزاء متحركة. HDD مغناطيسي، Blu-ray بصري، الشريط المغناطيسي." },
+    { id: "M1-6", m: "M1", q: "A data center comprises three main components:", o: ["Building, labor, and marketing", "Facility, IT equipment, and support infrastructure", "Computers, monitors, and optical discs", "Internet, cloud, and software"], a: 1, why: "التلاتة: Facility (المبنى) + IT equipment + Support infrastructure (كهربا وتبريد)." },
+    { id: "M1-7", m: "M1", q: "Which data center characteristic ensures the protection of data from unauthorized modification?", o: ["Availability", "Capacity", "Data Integrity", "Scalability"], a: 2, why: "Data Integrity = دقة البيانات وحمايتها من التعديل غير المصرح. Availability = استمرار الخدمة، Security = منع الوصول." },
+    { id: "M1-8", m: "M1", q: "The process of continuously gathering information on data center resources is called:", o: ["Planning", "Monitoring", "Provisioning", "Reporting"], a: 1, why: "Monitoring = جمع المعلومات باستمرار. Reporting = عرضها، Provisioning = تخصيصها، Planning = تقدير الاحتياج المستقبلي." },
+    { id: "M1-9", m: "M1", q: "Configuring and allocating resources to meet capacity, availability, performance, and security requirements is known as:", o: ["Maintenance", "Provisioning", "Monitoring", "Reporting"], a: 1, why: "Provisioning = إعداد وتخصيص الموارد لتلبية المتطلبات." },
+    { id: "M1-10", m: "M1", q: "The first platform in the evolution of computing platforms was based on:", o: ["Client/Server architecture", "Cloud & Big Data", "Mainframe, Mini Computer, and terminals", "Mobile Computing"], a: 2, why: "First platform = Mainframe + Mini Computer + terminals." },
+    { id: "M1-11", m: "M1", q: "The second platform is based on the model of:", o: ["Mainframe", "Client-Server", "Cloud Computing", "Social Media"], a: 1, why: "Second platform = Client/Server (PC + شبكات محلية)." },
+    { id: "M1-12", m: "M1", q: "A major challenge associated with mainframes (First Platform) was:", o: ["Extreme cost reduction", "Substantial CAPEX and OPEX", "Easy mobile access", "Total reliance on open-source software"], a: 1, why: "المينفريم مكلف جدًا: CAPEX (شراء) + OPEX (تشغيل)." },
+    { id: "M1-13", m: "M1", q: "A key challenge of the second platform is:", o: ["Lack of local area networks", "Creation of IT silos", "Excessively small data size", "Reliance solely on central mainframes"], a: 1, why: "Client/Server عمل IT silos: جزر أنظمة منفصلة وإدارتها صعبة." },
+    { id: "M1-14", m: "M1", q: "The four pillars of the third platform consist of:", o: ["Mainframe, PC, Internet, Servers", "Cloud, Big Data, Mobile, Social", "Monitoring, Provisioning, Planning, Maintenance", "HDD, SSD, Tape, Optical Disc"], a: 1, why: "Third platform = Cloud + Big Data + Mobile + Social." },
+    { id: "M1-15", m: "M1", q: "The correct evolutionary scale progression of user base across platforms (from first to third) is:", o: ["Millions -> Billions -> Hundreds of millions", "Hundreds of millions -> Millions -> Billions", "Millions (First) -> Hundreds of millions (Second) -> Billions (Third)", "No growth in user count"], a: 2, why: "ملايين (١) → مئات الملايين (٢) → مليارات (٣)." },
+
+    { id: "M2-16", m: "M2", q: "According to NIST, cloud computing enables ubiquitous, convenient, on-demand network access with:", o: ["Maximum administrative effort", "Minimal management effort or service provider interaction", "Constant manual intervention", "Complex multi-month setup procedures"], a: 1, why: "نص NIST في الملف: minimal management effort or service provider interaction." },
+    { id: "M2-17", m: "M2", q: "The characteristic that allows a consumer to unilaterally provision computing capabilities automatically without human interaction is:", o: ["Broad Network Access", "Resource Pooling", "On-demand self-service", "Measured Service"], a: 2, why: "On-demand self-service = تجهيز القدرات أوتوماتيك من غير تدخل بشري." },
+    { id: "M2-18", m: "M2", q: "In the Infrastructure as a Service (IaaS) model, the consumer has control over:", o: ["Underlying physical hardware and core data center facilities", "Operating systems, storage, deployed applications, and possibly select networking components (e.g., host firewalls)", "Only end-user application interfaces without operating systems", "The cloud provider's corporate finances"], a: 1, why: "في IaaS العميل بيتحكم في OS والتخزين والتطبيقات وhost firewalls، لكن الهاردوير والمرافق للمزوّد." },
+    { id: "M2-19", m: "M2", q: "The cloud service model that allows consumers to deploy applications created using supported programming languages and tools without managing underlying infrastructure is:", o: ["SaaS", "PaaS", "IaaS", "DaaS"], a: 1, why: "PaaS = تنشر تطبيقات بلغات وأدوات مدعومة بدون إدارة البنية التحتية." },
+    { id: "M2-20", m: "M2", q: "Using a web-based email application is a typical example of:", o: ["IaaS", "PaaS", "SaaS", "Hardware as a Service"], a: 2, why: "إيميل ويب = SaaS: بتستخدم التطبيق بس من المتصفح." },
+    { id: "M2-21", m: "M2", q: "The cloud deployment model provisioned for exclusive use by a single organization comprising multiple consumers is:", o: ["Public Cloud", "Private Cloud", "Community Cloud", "Hybrid Cloud"], a: 1, why: "Private = منظمة واحدة (بعدة مستخدمين). Community = مجموعة منظمات، Public = للكل، Hybrid = خليط." },
+    { id: "M2-22", m: "M2", q: "A hybrid cloud is defined as:", o: ["A private cloud hosted exclusively on-premise", "A composition of two or more distinct cloud infrastructures (private, community, or public)", "A free public cloud open to everyone", "An internal network with no internet connection"], a: 1, why: "Hybrid = تجميع بنيتين أو أكتر (private/community/public) بينهم تقنيات ترابط." },
+    { id: "M2-23", m: "M2", q: "Information assets whose high volume, high velocity, and high variety require new technical architectures and analytical methods are known as:", o: ["Small Data", "Big Data", "Metadata", "Legacy Data"], a: 1, why: "Big Data = volume + velocity + variety، ومحتاجة معمارية وطرق تحليل جديدة." },
+    { id: "M2-24", m: "M2", q: "The characteristic of Big Data that refers to the varying quality, reliability, and trustworthiness of data is:", o: ["Velocity", "Variety", "Veracity", "Variability"], a: 2, why: "Veracity = جودة وموثوقية البيانات. Velocity = السرعة، Variety = التنوع، Variability = التغيّر." },
+    { id: "M2-25", m: "M2", q: "A data repository that stores data as an exact or near-exact copy of the source format and organizes or analyzes it only when accessed is called a:", o: ["Data Warehouse", "Data Lake", "Relational Database", "Data Mart"], a: 1, why: "Data Lake = نسخة مطابقة/قريبة من المصدر، والتنظيم والتحليل وقت الاستخدام." },
+    { id: "M2-26", m: "M2", q: "The distributed architecture model used for batch-processing and parallel computation across many servers in Big Data analytics is:", o: ["SQL Query", "MapReduce", "NoSQL Storage", "Client-Server Process"], a: 1, why: "MapReduce = معالجة متوازية موزّعة على سيرفرات كتير (batch)." },
+    { id: "M2-27", m: "M2", q: "The process of analyzing relationship patterns in social networks to gain insights and identify influential people is called:", o: ["Mobile Computing", "Social Network Analysis (SNA)", "Enterprise Collaboration", "Cloud Analytics"], a: 1, why: "SNA = تحليل أنماط العلاقات في الشبكات الاجتماعية وتحديد المؤثرين." },
+    { id: "M2-28", m: "M2", q: "Mobile computing enables users to:", o: ["Remotely access applications and information \"on the go\" over a wireless network", "Connect legacy mainframes together", "Completely eliminate database servers", "Process textual data only"], a: 0, why: "Mobile computing = وصول للتطبيقات والمعلومات «on the go» عبر شبكة لاسلكية." },
+    { id: "M2-29", m: "M2", q: "The third platform infrastructure characteristic that allows multiple systems or components to share and use information through APIs, web services, or middleware is:", o: ["Availability", "Scalability", "Interoperability", "Manageability"], a: 2, why: "Interoperability = تشارك المعلومات بين الأنظمة عبر APIs / web services / middleware." },
+    { id: "M2-30", m: "M2", q: "Operating model transformation in the third platform involves the adoption of:", o: ["IT as a Service (ITaaS) model where resources are provisioned through self-service portals", "Mainframe terminal models", "Traditional CAPEX budgeting models", "Manual resource allocation"], a: 0, why: "Operating model = ITaaS + تخصيص الموارد من خلال self-service portals." },
+
+    { id: "M3-T1", m: "M3", type: "tf", q: "The Physical Infrastructure is the foundation layer of the data center infrastructure.", o: ["True", "False"], a: 0, why: "الفيزيكال هي الأساس اللي كل الطبقات بتقف عليه." },
+    { id: "M3-T2", m: "M3", type: "tf", q: "Physical components such as compute systems, storage, and network devices do not require operating systems, system software, or protocols for their functions.", o: ["True", "False"], a: 1, why: "محتاجة OS وsystem software وبروتوكولات — الجملة بتنفي دورهم." },
+    { id: "M3-T3", m: "M3", type: "tf", q: "A resource pool is an aggregation of computing resources, such as processing power, memory, storage, and network bandwidth.", o: ["True", "False"], a: 0, why: "Resource pool = تجميع قدرات الحوسبة (معالج، ذاكرة، تخزين، شبكة)." },
+    { id: "M3-T4", m: "M3", type: "tf", q: "Software-defined infrastructure can only be deployed on the virtual layer and cannot be deployed on the physical layer.", o: ["True", "False"], a: 1, why: "بتشتغل على الطبقة الفيزيائية والافتراضية الاتنين." },
+    { id: "M3-T5", m: "M3", type: "tf", q: "When a service is selected from the service catalog, an associated workflow in the orchestration layer is triggered.", o: ["True", "False"], a: 0, why: "اختيار خدمة من service catalog بيشغّل workflow في orchestration layer." },
+    { id: "M3-T6", m: "M3", type: "tf", q: "Business continuity supports all the layers to provide uninterrupted services and includes adoption of measures to mitigate the impact of downtime.", o: ["True", "False"], a: 0, why: "BC بيدعم كل الطبقات ويقلل أثر التوقف." },
+    { id: "M3-T7", m: "M3", type: "tf", q: "Disaster recovery and disaster restart are proactive business continuity measures.", o: ["True", "False"], a: 1, why: "دي reactive (بعد الحادثة). proactive = business impact analysis + risk assessment + backup/replication." },
+    { id: "M3-T8", m: "M3", type: "tf", q: "Firewall, intrusion detection and prevention systems, and antivirus are administrative security mechanisms.", o: ["True", "False"], a: 1, why: "دي technical mechanisms. administrative = سياسات أمنية وسياسات أفراد وإجراءات قياسية." },
+
+    { id: "M3-1", m: "M3", q: "Which layer executes the requests generated by the virtual and software-defined layers such as storing data on storage devices, performing compute-to-compute communication, executing programs on compute systems, and creating backup copies of data?", o: ["Services layer", "Orchestration layer", "Physical Infrastructure layer", "Security layer"], a: 2, why: "الطبقة الفيزيائية هي اللي بتنفّذ الطلبات فعليًا: تخزين، اتصال، تشغيل برامج، نسخ احتياطي." },
+    { id: "M3-2", m: "M3", q: "Virtualization abstracts physical resources such as compute, storage, and network and creates virtual resources from physical resource pools using:", o: ["Orchestration software", "Virtualization software", "Antivirus software", "Self-service portal"], a: 1, why: "Virtualization software بيعمل الموارد الافتراضية من physical resource pools." },
+    { id: "M3-3", m: "M3", q: "Software-defined infrastructure enables ITaaS in which consumers provision all infrastructure components as:", o: ["Physical hardware devices", "Services", "Protocols", "Standard procedures"], a: 1, why: "SDI بيمكّن ITaaS: العميل بياخد كل مكونات البنية التحتية كـservices." },
+    { id: "M3-4", m: "M3", q: "Which of the following describes the management and delivery of heterogeneous resources in a software-defined infrastructure?", o: ["Manual, decentralized, and static", "Centralized, automated, and policy-driven", "Unstructured, isolated, and reactive", "Physical-only without virtualization"], a: 1, why: "SDI = centralized + automated + policy-driven." },
+    { id: "M3-5", m: "M3", q: "Which layer enables the automated arrangement, coordination, and management of tasks and interacts with various components across layers and functions to invoke provisioning tasks?", o: ["Physical Infrastructure", "Virtual Infrastructure", "Orchestration", "Business Continuity"], a: 2, why: "Orchestration = ترتيب وتنسيق وإدارة المهام أوتوماتيك بين الطبقات والوظائف." },
+    { id: "M3-6", m: "M3", q: "In the Services layer, which component presents the information about all the IT resources being offered as services?", o: ["Service catalog", "Orchestration software", "Resource pool", "Storage Operation Management"], a: 0, why: "Service catalog = بيعرض معلومات كل الموارد المتاحة كخدمات." },
+    { id: "M3-7", m: "M3", q: "In the Services layer, which component is a database of information about the services, including the description of the services, the types of services, and cost?", o: ["Physical Infrastructure", "Self-service portal", "Firewall", "Business impact analysis"], a: 1, why: "Self-service portal = database معلومات الخدمات (الوصف والأنواع والتكلفة) وبيوصل المستخدم بيها." },
+    { id: "M3-8", m: "M3", q: "Which of the following are proactive business continuity measures?", o: ["Disaster recovery and disaster restart", "Firewall and antivirus", "Business impact analysis, risk assessment, and technology solutions deployment (backup and replication)", "Application hosting, storage capacity, file services, and email"], a: 2, why: "Proactive = BIA + risk assessment + backup/replication. disaster recovery/restart = reactive." },
+    { id: "M3-9", m: "M3", q: "Security mechanisms enable a data center to meet which requirements?", o: ["Best-of-breed and converged requirements", "Governance, risk, and compliance (GRC) requirements", "Compute-to-compute communication requirements", "Application hosting and file services requirements"], a: 1, why: "Security mechanisms بتلبّي متطلبات GRC." },
+    { id: "M3-10", m: "M3", q: "Which cross-layer function includes various processes that enable the efficient administration of the data center and the services for meeting business requirements, such as storage infrastructure configuration, capacity and availability management, problem resolution, and monitoring services?", o: ["Management", "Virtual Infrastructure", "Orchestration", "Physical Infrastructure"], a: 0, why: "Management = الإدارة اليومية: إعداد التخزين، السعة والتوافر، حل المشاكل، المراقبة." },
+
+    { id: "M4-T1", m: "M4", type: "tf", q: "A compute cluster is a group of two or more compute systems that function together, sharing certain network and storage resources, and logically viewed as a single system.", o: ["True", "False"], a: 0, why: "ده تعريف compute cluster بالحرف." },
+    { id: "M4-T2", m: "M4", type: "tf", q: "Random-Access Memory (RAM) is persistent semiconductor memory containing boot, power management, and other device-specific firmware.", o: ["True", "False"], a: 1, why: "RAM متطايرة (volatile). persistent اللي فيه firmware هي ROM." },
+    { id: "M4-T3", m: "M4", type: "tf", q: "The operating system (OS) acts as an intermediary between a user of a compute system and the compute system hardware, and provides a user interface (UI) such as GUI or Command Line.", o: ["True", "False"], a: 0, why: "OS وسيط بين المستخدم والهاردوير + بيوفر UI (GUI أو CLI)." },
+    { id: "M4-T4", m: "M4", type: "tf", q: "In virtual memory, the memory management unit (MMU) of the processor maps the virtual address to the physical address, while the virtual memory manager (VMM) manages virtual memory and physical memory allocation.", o: ["True", "False"], a: 0, why: "MMU بيترجم العنوان، VMM بيدير التخصيص." },
+    { id: "M4-T5", m: "M4", type: "tf", q: "Logical Volume Manager (LVM) does not allow administrators to change storage allocation while an application is running.", o: ["True", "False"], a: 1, why: "LVM بيسمح بتغيير التخصيص والتطبيق شغال (dynamic)." },
+    { id: "M4-T6", m: "M4", type: "tf", q: "In partitioning, several physical drives are grouped together and presented to the host as one big logical volume.", o: ["True", "False"], a: 1, why: "ده تعريف concatenation. partitioning بيقسّم قرص واحد لأجزاء." },
+    { id: "M4-T7", m: "M4", type: "tf", q: "The block size of a file system is fixed at the time of its creation, and a file system block is the smallest unit allocated for storing data.", o: ["True", "False"], a: 0, why: "block size ثابت من لحظة إنشاء file system، وblock أصغر وحدة تخصيص." },
+    { id: "M4-T8", m: "M4", type: "tf", q: "Each blade server contains its own independent power supply, cooling unit, monitor, keyboard, and mouse, and occupies significant floor space.", o: ["True", "False"], a: 1, why: "ده وصف tower. blade بيتشارك power/cooling/enclosure." },
+
+    { id: "M4-1", m: "M4", q: "In an enterprise data center, applications are typically deployed on compute clusters for:", o: ["Increasing floor space requirements and cabling complexity", "High availability and balancing computing workloads", "Replacing operating systems with firmware", "Avoiding network and storage resource sharing"], a: 1, why: "clusters للـhigh availability وتوزيع أحمال الحوسبة." },
+    { id: "M4-2", m: "M4", q: "Which physical component of a compute system is a collection of microchips on a motherboard to manage specific functions, such as processor access to RAM and to peripheral ports?", o: ["Processor", "Read-Only Memory", "Chipset", "Secondary Storage"], a: 2, why: "Chipset = شرائح على المذربورد بتنظم وصول المعالج للذاكرة والمنافذ." },
+    { id: "M4-3", m: "M4", q: "Which physical component is a PCB that holds the processor, RAM, ROM, network and I/O ports, and other integrated components such as GPU and NIC?", o: ["Motherboard", "Chipset", "Secondary Storage", "Logical Volume Manager"], a: 0, why: "Motherboard = PCB اللي شايل المعالج والذاكرة والمنافذ وGPU/NIC." },
+    { id: "M4-4", m: "M4", q: "In virtual memory, what is the portion of the storage drive used as physical memory, and what process moves inactive physical memory pages onto it?", o: ["Logical volume and concatenation", "Swap space (page file / swap file) and paging", "Directory and metadata", "Volume group and partitioning"], a: 1, why: "Swap space + paging." },
+    { id: "M4-5", m: "M4", q: "Which logical component serves as an intermediate layer between the file system and the physical drives, where physical volumes form a volume group from which logical volumes are created?", o: ["Virtual Memory Manager (VMM)", "Memory Management Unit (MMU)", "Logical Volume Manager (LVM)", "Chipset"], a: 2, why: "LVM بين file system وphysical drives: PVs → Volume Group → LVs." },
+    { id: "M4-6", m: "M4", q: "In a file system, what are containers for storing pointers to multiple files in a hierarchical structure, and what stores file attributes (such as name, unique identifier, type, and size)?", o: ["File system blocks and swap space", "Directories and metadata", "Cylinders and disk sectors", "Bays and enclosures"], a: 1, why: "Directories للتنظيم الهرمي، metadata لخصائص الملف." },
+    { id: "M4-7", m: "M4", q: "In the file system storage mapping flow, file system blocks are mapped directly to:", o: ["Users", "LVM Logical Extents", "Disk Sectors directly without LVM", "System Calls (APIs)"], a: 1, why: "File system blocks → LVM logical extents (مش للـsectors مباشرة)." },
+    { id: "M4-8", m: "M4", q: "Why do file system blocks cease to be contiguous and become fragmented?", o: ["When a rack server generates a lot of heat", "When new blocks are added or deleted", "When the processor generates logical addresses", "When secondary storage is replaced by ROM"], a: 1, why: "الإضافة والحذف بتخلّي blocks غير متجاورة = fragmentation." },
+    { id: "M4-9", m: "M4", q: "Which type of compute system uses a standardized enclosure containing multiple mounting slots called \"bays,\" simplifies network cabling, reduces floor space use, and generates a lot of heat requiring more cooling?", o: ["Tower compute system", "Rack-mounted compute system", "Blade compute system", "Desktop compute cluster"], a: 1, why: "Rack-mounted: bays + كابلات أبسط + مساحة أقل + حرارة عالية." },
+    { id: "M4-10", m: "M4", q: "Which compute system is an electronic circuit board containing only core processing components, interconnected in an enclosure through a high-speed bus, providing smaller size, higher density, scalability, and better energy efficiency at a high cost?", o: ["Tower compute system", "Rack-mounted compute system", "Blade compute system", "Mainframe terminal"], a: 2, why: "Blade: بورد فيه مكونات المعالجة الأساسية + كثافة عالية + كفاءة طاقة + تكلفة عالية." }
+  ],
+  essays: [
+    { id: "E1", m: "M1", q: "Describe the four types of digital data with an example for each.", hint: "الترتيب من المنظّم للسايب. الفرق في كلمة واحدة: تعريف واضح، نمط ظاهر، صيغة مشوّشة، مفيش هيكل خالص.",
+      a: ["1. Structured: has a defined data model, format and structure — e.g. Databases.",
+          "2. Semi-Structured: textual files with an apparent pattern, enabling analysis — e.g. Spreadsheets and XML files.",
+          "3. Quasi-Structured: textual data with erratic formats that can be formatted with effort and software tools — e.g. Clickstream data.",
+          "4. Unstructured: no inherent structure, stored as different types of files — e.g. Text documents, PDFs, images and videos."] },
+    { id: "E2", m: "M1", q: "Explain the seven key characteristics of a data center.", hint: "٧ خصائص: التوافر، سلامة البيانات، الأمن، السعة، القابلية للتوسع، الأداء، الإدارة.",
+      a: ["1. Availability: critical services continue to be available after a disruptive event.",
+          "2. Data Integrity: accuracy of data and protection from unauthorized modification.",
+          "3. Security: preventing unauthorized access to IT equipment and data.",
+          "4. Capacity: sufficient space and resources to support operations.",
+          "5. Scalability: accommodating massive changes in workloads and data volume.",
+          "6. Performance: optimal performance for mixed workloads with high throughput and low latency.",
+          "7. Manageability: single-pane management, automation and orchestration."] },
+    { id: "E3", m: "M1", q: "Compare the key data center management processes (Monitoring, Reporting, Provisioning, Planning, Maintenance).", hint: "كل واحدة فعل واحد: بتجمع / بتعرض / بتخصص / بتقدّر / بتصلّح.",
+      a: ["Monitoring: continuously gathering information on data center resources.",
+          "Reporting: presenting details on resource performance, capacity and utilization.",
+          "Provisioning: configuring and allocating resources to meet operational requirements.",
+          "Planning: estimating the resources required to support future business operations.",
+          "Maintenance: ensuring proper functioning of resources and resolving incidents."] },
+    { id: "E4", m: "M2", q: "Describe the five essential characteristics of cloud computing according to NIST.", hint: "خمسة: خدمة ذاتية عند الطلب، وصول واسع للشبكة، تجميع موارد، مرونة سريعة، خدمة مقاسة.",
+      a: ["1. On-demand self-service: provisioning computing capabilities automatically without human interaction.",
+          "2. Broad network access: capabilities available over the network via standard mechanisms.",
+          "3. Resource pooling: provider resources pooled to serve multiple consumers using a multi-tenant model.",
+          "4. Rapid elasticity: capabilities elastically provisioned and released to scale rapidly out and in.",
+          "5. Measured service: automatic control and optimization of resource use via a metering capability."] },
+    { id: "E5", m: "M2", q: "Compare the three cloud service models (IaaS, PaaS, SaaS) in terms of consumer and provider responsibilities.", hint: "البنية التحتية، فالمنصة، فالبرنامج: كل ما تطلع لفوق مسؤوليتك تقل.",
+      a: ["IaaS: provider manages the physical infrastructure; consumer controls operating systems, storage, deployed applications and host firewalls.",
+          "PaaS: provider manages infrastructure, operating systems and databases; consumer deploys consumer-created applications using supported languages and tools.",
+          "SaaS: provider manages all infrastructure and applications; consumer only uses the application via web browsers or client interfaces with limited configuration settings."] },
+    { id: "E6", m: "M2", q: "Discuss the imperatives for third platform transformation.", hint: "أربع تحولات: التشغيل، التنظيم، التقنية، المهارات.",
+      a: ["1. Operating model transformation: adoption of ITaaS with self-service provisioning by lines of business.",
+          "2. Organizational transformation: new roles such as cloud architect, service manager and capacity planner.",
+          "3. Technology transformation: application transformation (cloud, analytics, mobile) and infrastructure transformation (standardization, consolidation, automation).",
+          "4. Skills transformation: developing new technical and soft skills."] },
+    { id: "E7", m: "M3", q: "Compare Physical, Virtual and Software-Defined Infrastructure in terms of their roles and functions.", hint: "الفيزيكال بتنفّذ، الافتراضي بيجرّد، المعرّفة بالبرمجيات بتدير مركزية وبالسياسات.",
+      a: ["1. Physical Infrastructure: foundation layer; executes requests from the virtual and software-defined layers (storing data, communication, executing programs, backup).",
+          "2. Virtual Infrastructure: abstracts physical resources and creates virtual resources from physical resource pools using virtualization software.",
+          "3. Software-Defined Infrastructure: abstracts underlying resources from applications, enables ITaaS, and provides centralized, automated, policy-driven management."] },
+    { id: "E8", m: "M3", q: "Differentiate between the Service catalog and Self-service portal, and state the functions of the service layer.", hint: "الكارتالوج بيعرض، البورتال database + وصول المستخدم. الوظيفتين: تخزين وعرض، ووصول من البورتال.",
+      a: ["Service catalog: presents information about all IT resources being offered as services.",
+          "Self-service portal: a database of information about the services (description, types, cost).",
+          "Functions of the service layer: stores service information in the service catalog and presents it to users; enables users to access services via the self-service portal."] },
+    { id: "E9", m: "M3", q: "Explain the three cross-layer functions (Business Continuity, Security, Management).", hint: "التوافر: إجراءات استباقية وعلاجية. الأمن: إداري وتقني. الإدارة: إدارة يومية للتشغيل.",
+      a: ["1. Business Continuity: ensures availability and uninterrupted services, mitigates downtime via proactive measures (business impact analysis, backup and replication) and reactive measures (disaster recovery, disaster restart).",
+          "2. Security: provides secure services and meets GRC requirements via administrative mechanisms (security and personnel policies, standard procedures) and technical mechanisms (firewall, intrusion detection/prevention, antivirus).",
+          "3. Management: efficient administration of the data center and services — storage configuration, capacity provisioning, problem resolution, capacity and availability management, monitoring."] },
+    { id: "E10", m: "M4", q: "Differentiate between the physical and logical components of a compute system, listing the components of each.", hint: "٦ مكونات مادية + ٤ مكونات منطقية.",
+      a: ["Physical: Processor (executes operations), RAM (volatile), ROM (boot/firmware), Motherboard (PCB holding components), Chipset (manages processor access), Secondary Storage (persistent HDD/SSD).",
+          "Logical: Operating System (intermediary managing hardware, software, UI, system calls/APIs and services), Virtual Memory, Logical Volume Manager (LVM), File System."] },
+    { id: "E11", m: "M4", q: "Briefly explain the role of Virtual Memory, LVM and File System.", hint: "الذاكرة الافتراضية: swap وpaging. LVM: مجموعات وأحجام ديناميك. الملفات: مجلدات وبيانات وصفية وبلوكات.",
+      a: ["Virtual Memory: uses secondary storage (swap space) via paging so multiple applications exceeding physical memory can run.",
+          "LVM: intermediate layer between the file system and physical drives; manages volume groups and logical volumes dynamically.",
+          "File System: controls file storage and retrieval using hierarchical directories, metadata and fixed-size blocks."] },
+    { id: "E12", m: "M4", q: "Briefly compare the three types of compute systems (Tower, Rack-mounted, Blade).", hint: "البرج: مساحة وصوت. الراك: فتحات وكابلات أقل بس حرارة. البليد: كثافة وكفاءة بس غالي.",
+      a: ["Tower: standalone enclosure with integrated power and cooling; used in smaller environments (large floor space, noisy).",
+          "Rack-mounted: servers stacked vertically in rack bays; simplifies cabling and saves floor space, but generates high heat.",
+          "Blade: circuit board with core processing components in a blade enclosure; high density and energy efficiency, but high cost."] }
+  ],
+  diagram: {
+    title: "سؤال إكمال الداياجرام",
+    en: "Data Center Infrastructure",
+    note: "الملف فيه عنوان السؤال وصورة الداياجرام من غير نص سؤال، فده وصف الإكمال بالترتيب زي الصورة: من فوق لتحت، وبعدين الأعمدة اللي بتقطع الطبقات.",
+    steps: [
+      { n: 1, name: "APPLICATIONS — Internal / Business / Third Platform", ar: "أعلى طبقة، وبتتوصل بالداتا سنتر من خلال APIs." },
+      { n: 2, name: "Cloud Extensibility → CLOUD", ar: "سهم خارج من التطبيقات ناحية السحابة، وبيوصّل الداتا سنتر بالسحابة." },
+      { n: 3, name: "SERVICES — Self-Service Portal + Service Catalog", ar: "أول طبقة تحت التطبيقات، وهي اللي بتعرض الخدمات للمستخدم." },
+      { n: 4, name: "ORCHESTRATION — Orchestration Software", ar: "بتنسّق المهام أوتوماتيك، وبتشغّل workflow لما خدمة تتختار من الكتالوج." },
+      { n: 5, name: "SOFTWARE-DEFINED INFRASTRUCTURE — SD Compute / SD Storage / SD Network", ar: "طبقة بتجرّد الموارد وتديرها مركزية وآليًا بالبوليسيز، وهي اللي بتمكّن ITaaS." },
+      { n: 6, name: "VIRTUAL INFRASTRUCTURE — Virtual Compute / Virtual Storage / Virtual Network", ar: "طبقة التجريد اللي بتعمل موارد افتراضية من resource pools." },
+      { n: 7, name: "PHYSICAL INFRASTRUCTURE (Best-of-Breed / Converged) — Compute / Storage / Network", ar: "آخر طبقة، وهي اللي بتنفّذ الطلبات فعليًا." },
+      { n: 8, name: "BUSINESS CONTINUITY — Fault Tolerance / Backup & Archive / Replication", ar: "عمود على اليمين بيقطع الطبقات: آليات تحمّل الأعطال قصاد الطبقة المعرّفة بالبرمجيات، ثم النسخ الاحتياطي والأرشفة قصاد الطبقة الافتراضية، ثم التكرار قصاد الطبقة الفيزيائية." },
+      { n: 9, name: "SECURITY — Security Mechanisms / Governance, Risk and Compliance", ar: "أقصى اليمين: آليات الأمن قصاد الطبقة الافتراضية، والحوكمة والمخاطر والامتثال قصاد الطبقة الفيزيائية." },
+      { n: 10, name: "MANAGEMENT — Storage Operation Management", ar: "عمود على الشمال بطول الداتا سنتر، مسؤول عن إدارة التشغيل والمراقبة." }
+    ]
+  }
+};
+
+</script>
+<script>
+var mountQuiz = (function () {
+  'use strict';
+
+  var LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function memoryStore() {
+    var m = {};
+    return {
+      get: function (k) { return m[k] == null ? null : m[k]; },
+      set: function (k, v) { m[k] = v; },
+      ok: false
+    };
+  }
+
+  function localStore() {
+    try {
+      var probe = '__q_probe__';
+      window.localStorage.setItem(probe, '1');
+      window.localStorage.removeItem(probe);
+      return {
+        get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+        set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} },
+        ok: true
+      };
+    } catch (e) {
+      return memoryStore();
+    }
+  }
+
+  function mountQuiz(root, data, opts) {
+    opts = opts || {};
+    var store = opts.storage || localStore();
+    var K_STATS = 'nizam.v1.stats';
+    var K_SESSION = 'nizam.v1.session';
+    var K_CARDS = 'nizam.v1.cards';
+
+    var mcq = data.mcq;
+    var byId = {};
+    mcq.forEach(function (q) { byId[q.id] = q; });
+
+    function readJSON(key, fallback) {
+      var raw = store.get(key);
+      if (!raw) return fallback;
+      try { var v = JSON.parse(raw); return v == null ? fallback : v; } catch (e) { return fallback; }
+    }
+    function writeJSON(key, value) { store.set(key, JSON.stringify(value)); }
+
+    var stats = readJSON(K_STATS, {});
+    var cards = readJSON(K_CARDS, {});
+    var session = readJSON(K_SESSION, null);
+
+    function saveStats() { writeJSON(K_STATS, stats); }
+    function saveSession() { writeJSON(K_SESSION, session); }
+    function saveCards() { writeJSON(K_CARDS, cards); }
+
+    function statFor(id) { return stats[id] || (stats[id] = { w: 0, r: 0, last: null }); }
+    function wrongIds() {
+      return mcq.filter(function (q) { return stats[q.id] && stats[q.id].last === 'w'; }).map(function (q) { return q.id; });
+    }
+    function masteredCount() {
+      var n = 0;
+      mcq.forEach(function (q) { if (stats[q.id] && stats[q.id].last === 'r') n++; });
+      return n;
+    }
+    function seenCount() {
+      var n = 0;
+      mcq.forEach(function (q) { if (stats[q.id] && stats[q.id].last) n++; });
+      return n;
+    }
+
+    // ---------- session ----------
+    function newSession(ids) {
+      var order = {};
+      ids.forEach(function (id) {
+        var q = byId[id];
+        if (q.type === 'tf') { order[id] = [0, 1]; }
+        else { order[id] = shuffle(q.o.map(function (_, i) { return i; })); }
+      });
+      return { ids: shuffle(ids), order: order, i: 0, answers: {}, done: false };
+    }
+
+    function startQuiz(ids, label) {
+      if (!ids.length) return;
+      session = newSession(ids);
+      session.label = label || 'كل الأسئلة';
+      saveSession();
+      renderQuiz();
+    }
+
+    // ---------- shell ----------
+    root.textContent = '';
+    var wrap = el('div', 'q-wrap');
+    root.appendChild(wrap);
+
+    var topbar = el('div', 'q-topbar');
+    var homeBtn = el('button', 'q-icon-btn', '☰');
+    homeBtn.setAttribute('type', 'button');
+    homeBtn.setAttribute('aria-label', 'القائمة الرئيسية');
+    homeBtn.addEventListener('click', function () { renderHome(); });
+    var topTitle = el('div', 'q-topbar-title', 'مذاكرة');
+    topbar.appendChild(topTitle);
+    topbar.appendChild(homeBtn);
+    wrap.appendChild(topbar);
+
+    var view = el('div', 'q-view');
+    wrap.appendChild(view);
+
+    function clearView() {
+      view.textContent = '';
+      root.setAttribute('data-screen', '');
+      window.scrollTo(0, 0);
+    }
+
+    // ---------- home ----------
+    function renderHome() {
+      clearView();
+      root.setAttribute('data-screen', 'home');
+      topTitle.textContent = 'مذاكرة';
+
+      var head = el('div', 'q-hero');
+      head.appendChild(el('div', 'q-hero-kicker', 'فاينل ٦٠ درجة'));
+      head.appendChild(el('h1', 'q-hero-title', data.meta.title));
+      head.appendChild(el('p', 'q-hero-sub', data.meta.sub));
+      view.appendChild(head);
+
+      var wrong = wrongIds().length;
+      var seen = seenCount();
+      var mastered = masteredCount();
+
+      var statCard = el('div', 'q-stat');
+      var row = el('div', 'q-stat-row');
+      row.appendChild(statPill(mastered, 'متقن'));
+      row.appendChild(statPill(seen, 'جرّبته'));
+      row.appendChild(statPill(wrong, 'غلط'));
+      statCard.appendChild(row);
+      var bar = el('div', 'q-stat-bar');
+      var fill = el('div', 'q-stat-fill');
+      fill.style.width = (mastered / mcq.length * 100).toFixed(1) + '%';
+      bar.appendChild(fill);
+      statCard.appendChild(bar);
+      view.appendChild(statCard);
+
+      if (session && !session.done && session.i < session.ids.length) {
+        var resume = el('button', 'q-btn q-btn-primary q-btn-block');
+        resume.setAttribute('type', 'button');
+        resume.appendChild(el('span', 'q-btn-main', 'كمّل من سؤال ' + (session.i + 1)));
+        resume.appendChild(el('span', 'q-btn-sub', session.label + ' — باقي ' + (session.ids.length - session.i) + ' سؤال'));
+        resume.addEventListener('click', function () { renderQuiz(); });
+        view.appendChild(resume);
+      } else {
+        var start = el('button', 'q-btn q-btn-primary q-btn-block');
+        start.setAttribute('type', 'button');
+        start.appendChild(el('span', 'q-btn-main', 'ابدأ الكويز كله'));
+        start.appendChild(el('span', 'q-btn-sub', mcq.length + ' سؤال — الترتيب والاختيارات بتتخلط'));
+        start.addEventListener('click', function () {
+          startQuiz(mcq.map(function (q) { return q.id; }), 'كل الأسئلة');
+        });
+        view.appendChild(start);
+      }
+
+      if (wrong > 0) {
+        var again = el('button', 'q-btn q-btn-warn q-btn-block');
+        again.setAttribute('type', 'button');
+        again.appendChild(el('span', 'q-btn-main', 'أعد اللي غلطت فيه بس'));
+        again.appendChild(el('span', 'q-btn-sub', wrong + ' سؤال — اللي تجاوبه صح بيطلع من القائمة'));
+        again.addEventListener('click', function () { startQuiz(wrongIds(), 'اللي غلطت فيه'); });
+        view.appendChild(again);
+      }
+
+      view.appendChild(el('h2', 'q-h2', 'الموديولات'));
+      var grid = el('div', 'q-modgrid');
+      data.modules.forEach(function (m) {
+        var ids = mcq.filter(function (q) { return q.m === m.id; });
+        var w = ids.filter(function (q) { return stats[q.id] && stats[q.id].last === 'w'; }).length;
+        var b = el('button', 'q-modcard');
+        b.setAttribute('type', 'button');
+        b.appendChild(el('span', 'q-modname', m.name));
+        b.appendChild(el('span', 'q-moden', m.en));
+        var meta = el('span', 'q-modmeta');
+        meta.appendChild(el('span', 'q-chip', ids.length + ' سؤال'));
+        if (w > 0) meta.appendChild(el('span', 'q-chip q-chip-warn', w + ' غلط'));
+        b.appendChild(meta);
+        b.addEventListener('click', function () {
+          startQuiz(ids.map(function (q) { return q.id; }), m.name);
+        });
+        grid.appendChild(b);
+      });
+      view.appendChild(grid);
+
+      view.appendChild(el('h2', 'q-h2', 'الكروت والمقالي'));
+      var cardsBtn = el('button', 'q-btn q-btn-plain q-btn-block');
+      cardsBtn.setAttribute('type', 'button');
+      cardsBtn.appendChild(el('span', 'q-btn-main', 'كروت الأسئلة المقالية'));
+      cardsBtn.appendChild(el('span', 'q-btn-sub', data.essays.length + ' كارت سؤال/جواب + الداياجرام'));
+      cardsBtn.addEventListener('click', function () { renderCards(0); });
+      view.appendChild(cardsBtn);
+
+      var reset = el('button', 'q-link-btn', 'امسح التقدم');
+      reset.setAttribute('type', 'button');
+      reset.addEventListener('click', function () {
+        if (reset.dataset.confirm === '1') {
+          stats = {}; session = null; cards = {};
+          saveStats(); saveSession(); saveCards();
+          renderHome();
+        } else {
+          reset.dataset.confirm = '1';
+          reset.textContent = 'متأكد؟ اضغط تاني — التقدم هيتمسح';
+        }
+      });
+      view.appendChild(reset);
+
+      var foot = el('div', 'q-foot');
+      foot.textContent = store.ok ? 'تقدمك محفوظ على الجهاز' : 'المتصفح ده مش بيسمح بالحفظ — التقدم هيضيع لما تقفل';
+      view.appendChild(foot);
+    }
+
+    function statPill(n, label) {
+      var p = el('div', 'q-pill');
+      p.appendChild(el('span', 'q-pill-n', String(n)));
+      p.appendChild(el('span', 'q-pill-l', label));
+      return p;
+    }
+
+    // ---------- quiz ----------
+    function renderQuiz() {
+      clearView();
+      root.setAttribute('data-screen', 'quiz');
+      topTitle.textContent = session.label || 'كويز';
+
+      var total = session.ids.length;
+      var idx = session.i;
+
+      var prog = el('div', 'q-progress');
+      var line = el('div', 'q-progress-line');
+      var lf = el('div', 'q-progress-fill');
+      lf.style.width = (idx / total * 100).toFixed(1) + '%';
+      if (idx === 0) lf.style.display = 'none';
+      line.appendChild(lf);
+      prog.appendChild(line);
+      var counter = el('div', 'q-progress-num', (idx + 1) + ' / ' + total);
+      counter.setAttribute('dir', 'ltr');
+      prog.appendChild(counter);
+      view.appendChild(prog);
+
+      var id = session.ids[idx];
+      var q = byId[id];
+      var mod = data.modules.filter(function (m) { return m.id === q.m; })[0];
+
+      var card = el('div', 'q-card');
+      card.appendChild(el('div', 'q-modtag', mod ? mod.name : ''));
+      var qtext = el('div', 'q-qtext', q.q);
+      qtext.setAttribute('dir', 'ltr');
+      card.appendChild(qtext);
+
+      var answered = session.answers[id] != null;
+      var chosen = answered ? session.answers[id] : null;
+      var order = session.order[id];
+
+      var optsBox = el('div', q.type === 'tf' ? 'q-opts q-opts-tf' : 'q-opts');
+      order.forEach(function (origIdx, pos) {
+        var b = el('button', 'q-opt');
+        b.setAttribute('type', 'button');
+        if (q.type !== 'tf') b.appendChild(el('span', 'q-letter', LETTERS[pos]));
+        var t = el('span', 'q-opt-text', q.o[origIdx]);
+        t.setAttribute('dir', 'ltr');
+        b.appendChild(t);
+
+        if (answered) {
+          b.disabled = true;
+          if (origIdx === q.a) b.classList.add('is-correct');
+          if (origIdx === chosen && origIdx !== q.a) b.classList.add('is-wrong');
+          if (origIdx === chosen) b.classList.add('is-chosen');
+        } else {
+          b.addEventListener('click', function () { answer(id, origIdx, pos); });
+        }
+        optsBox.appendChild(b);
+      });
+      card.appendChild(optsBox);
+      view.appendChild(card);
+
+      if (answered) {
+        var fb = el('div', 'q-feedback ' + (chosen === q.a ? 'ok' : 'bad'));
+        var head = el('div', 'q-fb-head');
+        head.appendChild(el('span', 'q-fb-icon', chosen === q.a ? '✓' : '✕'));
+        head.appendChild(el('span', 'q-fb-title', chosen === q.a ? 'صح' : 'غلط — الصح: ' + LETTERS[order.indexOf(q.a)]));
+        fb.appendChild(head);
+        var why = el('div', 'q-fb-why', q.why);
+        why.setAttribute('dir', 'auto');
+        fb.appendChild(why);
+        view.appendChild(fb);
+
+        var next = el('button', 'q-btn q-btn-primary q-btn-block q-next');
+        next.setAttribute('type', 'button');
+        var last = idx + 1 >= total;
+        next.textContent = last ? 'شوف النتيجة' : 'السؤال اللي بعده';
+        next.addEventListener('click', function () {
+          session.i = idx + 1;
+          if (session.i >= total) { session.done = true; saveSession(); renderResult(); }
+          else { saveSession(); renderQuiz(); }
+        });
+        view.appendChild(next);
+        next.focus({ preventScroll: true });
+      }
+    }
+
+    function answer(id, origIdx, pos) {
+      var q = byId[id];
+      session.answers[id] = origIdx;
+      var s = statFor(id);
+      if (origIdx === q.a) { s.r++; s.last = 'r'; }
+      else { s.w++; s.last = 'w'; }
+      saveStats();
+      saveSession();
+      renderQuiz();
+    }
+
+    // ---------- result ----------
+    function renderResult() {
+      clearView();
+      root.setAttribute('data-screen', 'result');
+      topTitle.textContent = 'النتيجة';
+
+      var total = session.ids.length;
+      var right = 0;
+      session.ids.forEach(function (id) {
+        if (session.answers[id] === byId[id].a) right++;
+      });
+      var pct = Math.round(right / total * 100);
+
+      var card = el('div', 'q-result');
+      card.appendChild(el('div', 'q-result-num', pct + '%'));
+      card.appendChild(el('div', 'q-result-line', right + ' صح من ' + total));
+      var msg = pct === 100 ? 'كامل. راجع المقالي والداياجرام وخلاص.' :
+        pct >= 80 ? 'مستوى كويس. راجع اللي غلطت فيه دلوقتي وخلاص.' :
+          pct >= 60 ? 'مقبول. راجع الغلطات في نفس الجلسة قبل ما تنام.' :
+            'راجع الموديول من الملخص وبعدين أعد الكويز.';
+      card.appendChild(el('div', 'q-result-msg', msg));
+      view.appendChild(card);
+
+      var wrongList = session.ids.filter(function (id) { return session.answers[id] !== byId[id].a; });
+      if (wrongList.length) {
+        view.appendChild(el('h2', 'q-h2', 'اللي غلطت فيه (' + wrongList.length + ')'));
+        var list = el('div', 'q-wronglist');
+        wrongList.forEach(function (id) {
+          var q = byId[id];
+          var item = el('div', 'q-wrongitem');
+          var qt = el('div', 'q-wrongq', q.q);
+          qt.setAttribute('dir', 'ltr');
+          item.appendChild(qt);
+          var at = el('div', 'q-wronga', 'الصح: ' + q.o[q.a]);
+          at.setAttribute('dir', 'ltr');
+          item.appendChild(at);
+          list.appendChild(item);
+        });
+        view.appendChild(list);
+
+        var retry = el('button', 'q-btn q-btn-warn q-btn-block');
+        retry.setAttribute('type', 'button');
+        retry.textContent = 'أعد اللي غلطت فيه بس (' + wrongIds().length + ')';
+        retry.addEventListener('click', function () {
+          var ids = wrongList.slice();
+          startQuiz(ids, 'اللي غلطت فيه');
+        });
+        view.appendChild(retry);
+      }
+
+      var home = el('button', 'q-btn q-btn-plain q-btn-block');
+      home.setAttribute('type', 'button');
+      home.textContent = 'الرئيسية';
+      home.addEventListener('click', renderHome);
+      view.appendChild(home);
+    }
+
+    // ---------- cards ----------
+    var cardIndex = 0;
+
+    function renderCards(i) {
+      clearView();
+      root.setAttribute('data-screen', 'cards');
+      topTitle.textContent = 'كروت المقالي';
+      cardIndex = i;
+      var deck = data.essays;
+      var total = deck.length;
+      var c = deck[i];
+
+      var prog = el('div', 'q-progress');
+      var line = el('div', 'q-progress-line');
+      var lf = el('div', 'q-progress-fill');
+      lf.style.width = ((i + 1) / total * 100).toFixed(1) + '%';
+      line.appendChild(lf);
+      prog.appendChild(line);
+      var cnum = el('div', 'q-progress-num', (i + 1) + ' / ' + total);
+      cnum.setAttribute('dir', 'ltr');
+      prog.appendChild(cnum);
+      view.appendChild(prog);
+
+      var mod = data.modules.filter(function (m) { return m.id === c.m; })[0];
+      var box = el('div', 'q-card q-card-essay');
+      box.appendChild(el('div', 'q-modtag', mod ? mod.name : ''));
+      var qt = el('div', 'q-qtext', c.q);
+      qt.setAttribute('dir', 'ltr');
+      box.appendChild(qt);
+
+      var revealed = !!cards[c.id];
+      if (!revealed) {
+        var show = el('button', 'q-btn q-btn-primary q-btn-block');
+        show.setAttribute('type', 'button');
+        show.textContent = 'اظهر الإجابة';
+        show.addEventListener('click', function () { cards[c.id] = 1; saveCards(); renderCards(i); });
+        box.appendChild(show);
+      } else {
+        var ans = el('div', 'q-answer');
+        ans.setAttribute('dir', 'ltr');
+        c.a.forEach(function (line2) { ans.appendChild(el('div', 'q-ansline', line2)); });
+        box.appendChild(ans);
+        var hint = el('div', 'q-hint');
+        hint.appendChild(el('span', 'q-hint-label', 'الفكرة'));
+        hint.appendChild(el('span', 'q-hint-text', c.hint));
+        box.appendChild(hint);
+      }
+      view.appendChild(box);
+
+      var nav = el('div', 'q-nav');
+      var prev = el('button', 'q-btn q-btn-plain q-nav-btn');
+      prev.setAttribute('type', 'button');
+      prev.textContent = 'اللي قبله';
+      prev.disabled = i === 0;
+      prev.addEventListener('click', function () { renderCards(i - 1); });
+      var next = el('button', 'q-btn q-btn-primary q-nav-btn');
+      next.setAttribute('type', 'button');
+      next.textContent = i + 1 >= total ? 'الداياجرام' : 'اللي بعده';
+      next.addEventListener('click', function () {
+        if (i + 1 >= total) renderDiagram();
+        else renderCards(i + 1);
+      });
+      nav.appendChild(prev);
+      nav.appendChild(next);
+      view.appendChild(nav);
+    }
+
+    function renderDiagram() {
+      clearView();
+      root.setAttribute('data-screen', 'diagram');
+      topTitle.textContent = 'الداياجرام';
+      var d = data.diagram;
+      var box = el('div', 'q-card');
+      box.appendChild(el('div', 'q-modtag', 'سؤال الرسم / الإكمال'));
+      var h = el('div', 'q-qtext', d.title);
+      h.setAttribute('dir', 'rtl');
+      box.appendChild(h);
+      var hen = el('div', 'q-qtext-en', d.en);
+      hen.setAttribute('dir', 'ltr');
+      box.appendChild(hen);
+      box.appendChild(el('div', 'q-note', d.note));
+      var list = el('div', 'q-steplist');
+      d.steps.forEach(function (s) {
+        var item = el('div', 'q-step');
+        var head = el('div', 'q-step-head');
+        head.appendChild(el('span', 'q-step-n', String(s.n)));
+        var nm = el('span', 'q-step-name', s.name);
+        nm.setAttribute('dir', 'ltr');
+        head.appendChild(nm);
+        item.appendChild(head);
+        var ar = el('div', 'q-step-ar', s.ar);
+        ar.setAttribute('dir', 'rtl');
+        item.appendChild(ar);
+        list.appendChild(item);
+      });
+      box.appendChild(list);
+      view.appendChild(box);
+
+      var back = el('button', 'q-btn q-btn-plain q-btn-block');
+      back.setAttribute('type', 'button');
+      back.textContent = 'رجوع للكروت';
+      back.addEventListener('click', function () { renderCards(0); });
+      view.appendChild(back);
+
+      var home = el('button', 'q-btn q-btn-plain q-btn-block');
+      home.setAttribute('type', 'button');
+      home.textContent = 'الرئيسية';
+      home.addEventListener('click', renderHome);
+      view.appendChild(home);
+    }
+
+    // boot: resume straight into a running session only if asked
+    if (opts.resume && session && !session.done && session.i < session.ids.length) renderQuiz();
+    else renderHome();
+  }
+
+  return mountQuiz;
+})();
+
+if (typeof window !== 'undefined') { window.mountQuiz = mountQuiz; }
+
+
+</script>
+<script>
+mountQuiz(document.getElementById('quiz-root'), window.QUIZ, {});
+</script>
+
+<section class="q-pdf-wrap" aria-labelledby="study-pdfs-heading" dir="rtl">
+  <div class="q-pdf-card">
+    <h2 class="q-pdf-heading" id="study-pdfs-heading">ملفات المذاكرة</h2>
+    <nav class="q-pdf-links" aria-label="ملفات المذاكرة PDF">
+      <a class="q-pdf-link" href="nizam-summary-1page.pdf" target="_blank" rel="noopener" aria-label="فتح ملخص صفحة واحدة PDF">
+        <span class="q-pdf-name">ملخص صفحة واحدة</span><span class="q-pdf-download">تحميل PDF</span>
+      </a>
+      <a class="q-pdf-link" href="nizam-study-plan.pdf" target="_blank" rel="noopener" aria-label="فتح خطة المذاكرة PDF">
+        <span class="q-pdf-name">خطة المذاكرة</span><span class="q-pdf-download">تحميل PDF</span>
+      </a>
+      <a class="q-pdf-link" href="nizam-essays-diagram.pdf" target="_blank" rel="noopener" aria-label="فتح المقالي والداياجرام PDF">
+        <span class="q-pdf-name">المقالي والداياجرام</span><span class="q-pdf-download">تحميل PDF</span>
+      </a>
+    </nav>
+  </div>
+</section>
+</body>
+</html>
