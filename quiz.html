@@ -548,6 +548,42 @@ body { min-height: 100vh; }
 .q-pdf-name { font-size: 14px; font-weight: 600; }
 .q-pdf-download { color: var(--q-accent); font-size: 13px; font-weight: 700; white-space: nowrap; }
 @media (min-width: 560px) { .q-pdf-wrap { padding-left: 22px; padding-right: 22px; } }
+
+/* top bar menu */
+.q-topbar { position: relative; }
+.q-menu {
+  position: absolute;
+  top: 56px;
+  left: 0;
+  z-index: 60;
+  min-width: 236px;
+  max-width: calc(100vw - 34px);
+  background: var(--q-card);
+  border: 1px solid var(--q-line);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(16, 36, 31, .16);
+  padding: 6px;
+  display: none;
+}
+.q-menu.is-open { display: block; }
+.q-menu-item {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--q-ink);
+  font: inherit;
+  font-size: 15px;
+  text-align: right;
+  cursor: pointer;
+}
+.q-menu-item:active, .q-menu-item:hover, .q-menu-item:focus-visible { background: var(--q-accent-soft); }
+.q-menu-sub { display: block; color: var(--q-ink-3); font-size: 12px; margin-top: 1px; }
+.q-menu-sep { height: 1px; margin: 5px 6px; background: var(--q-line); }
+#q-modules, #q-cards { scroll-margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -831,11 +867,54 @@ var mountQuiz = (function () {
     var topbar = el('div', 'q-topbar');
     var homeBtn = el('button', 'q-icon-btn', '☰');
     homeBtn.setAttribute('type', 'button');
-    homeBtn.setAttribute('aria-label', 'القائمة الرئيسية');
-    homeBtn.addEventListener('click', function () { renderHome(); });
+    homeBtn.setAttribute('aria-label', 'قائمة المذاكرة');
+    homeBtn.setAttribute('aria-haspopup', 'true');
+    homeBtn.setAttribute('aria-expanded', 'false');
+    homeBtn.setAttribute('aria-controls', 'q-menu');
+
+    var menu = el('div', 'q-menu');
+    menu.id = 'q-menu';
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', 'قائمة المذاكرة');
+
+    function menuBtn(label, sub, action) {
+      var b = el('button', 'q-menu-item');
+      b.setAttribute('type', 'button');
+      b.setAttribute('role', 'menuitem');
+      b.appendChild(el('span', 'q-menu-label', label));
+      if (sub) b.appendChild(el('span', 'q-menu-sub', sub));
+      b.addEventListener('click', function () { closeMenu(); action(); });
+      return b;
+    }
+    function openMenu() { menu.classList.add('is-open'); homeBtn.setAttribute('aria-expanded', 'true'); }
+    function closeMenu() { menu.classList.remove('is-open'); homeBtn.setAttribute('aria-expanded', 'false'); }
+    function toggleMenu() { if (menu.classList.contains('is-open')) closeMenu(); else openMenu(); }
+    function jumpTo(id) {
+      var t = document.getElementById(id);
+      if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function goHomeSection(id) {
+      if (root.getAttribute('data-screen') !== 'home') renderHome();
+      jumpTo(id);
+    }
+
+    menu.appendChild(menuBtn('الرئيسية', 'أعلى الصفحة', function () { renderHome(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+    menu.appendChild(menuBtn('الموديولات', 'ابدأ بموديول واحد', function () { goHomeSection('q-modules'); }));
+    menu.appendChild(menuBtn('الكروت والمقالي', 'كروت الأسئلة المقالية + الداياجرام', function () { renderCards(0); }));
+    menu.appendChild(el('div', 'q-menu-sep'));
+    menu.appendChild(menuBtn('ملفات المذاكرة', '٣ ملفات PDF', function () { jumpTo('study-pdfs-heading'); }));
+
+    homeBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleMenu(); });
+    document.addEventListener('click', function (e) {
+      if (!menu.classList.contains('is-open')) return;
+      if (menu.contains(e.target) || homeBtn.contains(e.target)) return;
+      closeMenu();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
     var topTitle = el('div', 'q-topbar-title', 'مذاكرة');
     topbar.appendChild(topTitle);
     topbar.appendChild(homeBtn);
+    topbar.appendChild(menu);
     wrap.appendChild(topbar);
 
     var view = el('div', 'q-view');
@@ -903,7 +982,9 @@ var mountQuiz = (function () {
         view.appendChild(again);
       }
 
-      view.appendChild(el('h2', 'q-h2', 'الموديولات'));
+      var modHead = el('h2', 'q-h2', 'الموديولات');
+      modHead.id = 'q-modules';
+      view.appendChild(modHead);
       var grid = el('div', 'q-modgrid');
       data.modules.forEach(function (m) {
         var ids = mcq.filter(function (q) { return q.m === m.id; });
@@ -923,7 +1004,9 @@ var mountQuiz = (function () {
       });
       view.appendChild(grid);
 
-      view.appendChild(el('h2', 'q-h2', 'الكروت والمقالي'));
+      var cardsHead = el('h2', 'q-h2', 'الكروت والمقالي');
+      cardsHead.id = 'q-cards';
+      view.appendChild(cardsHead);
       var cardsBtn = el('button', 'q-btn q-btn-plain q-btn-block');
       cardsBtn.setAttribute('type', 'button');
       cardsBtn.appendChild(el('span', 'q-btn-main', 'كروت الأسئلة المقالية'));
@@ -1250,5 +1333,7 @@ mountQuiz(document.getElementById('quiz-root'), window.QUIZ, {});
     </nav>
   </div>
 </section>
+<script data-goatcounter="https://kazem-quiz.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
+
