@@ -1,44 +1,25 @@
 {
-  "generated_at": "2026-12-28T11:45:17Z",
+  "generated_at": "2026-12-28T22:36:30Z",
   "timezone": "Africa/Cairo",
-  "total": 43,
-  "today": 43,
-  "last7": 43,
-  "days": [
-    {
-      "date": "2026-12-22",
-      "count": 0
-    },
-    {
-      "date": "2026-12-23",
-      "count": 0
-    },
-    {
-      "date": "2026-12-24",
-      "count": 0
-    },
-    {
-      "date": "2026-12-25",
-      "count": 0
-    },
-    {
-      "date": "2026-12-26",
-      "count": 0
-    },
-    {
-      "date": "2026-12-27",
-      "count": 0
-    },
-    {
-      "date": "2026-12-28",
-      "count": 43
-    }
-  ],
+  "total": 70,
+  "today": 0,
+  "last7": 0,
+  "days": [],
   "pages": [
     {
       "path": "/information-retrieval-quiz/quiz.html",
       "title": "كويز نظم حفظ واسترجاع المعلومات",
-      "count": 39
+      "count": 64
+    },
+    {
+      "path": "/information-retrieval-quiz/quiz.html?probe=fix1",
+      "title": "كويز نظم حفظ واسترجاع المعلومات",
+      "count": 1
+    },
+    {
+      "path": "/information-retrieval-quiz/quiz.html?v=6b45cc6",
+      "title": "كويز نظم حفظ واسترجاع المعلومات",
+      "count": 1
     },
     {
       "path": "/information-retrieval-quiz/quiz.html?cb=3",
@@ -61,5 +42,5 @@
       "count": 1
     }
   ],
-  "note": null
+  "note": "أرقام الأيام مش متاحة دلوقتي."
 }
