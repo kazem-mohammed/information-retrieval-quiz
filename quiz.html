@@ -908,15 +908,6 @@ var mountQuiz = (function () {
 
   var LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
-  function shuffle(arr) {
-    var a = arr.slice();
-    for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
-  }
-
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -1028,6 +1019,7 @@ var mountQuiz = (function () {
 
     function saveStats() { writeJSON(K_STATS, stats); }
     function saveSession() { writeJSON(K_SESSION, session); }
+    normalizeSession(session);
     function saveCards() { writeJSON(K_CARDS, cards); }
 
     function statFor(id) { return stats[id] || (stats[id] = { w: 0, r: 0, last: null }); }
@@ -1046,14 +1038,44 @@ var mountQuiz = (function () {
     }
 
     // ---------- session ----------
-    function newSession(ids) {
+    function fixedIds(ids) {
+      return mcq.filter(function (q) { return ids.indexOf(q.id) !== -1; })
+        .map(function (q) { return q.id; });
+    }
+
+    function fixedOptionOrder(ids) {
       var order = {};
       ids.forEach(function (id) {
         var q = byId[id];
-        if (q.type === 'tf') { order[id] = [0, 1]; }
-        else { order[id] = shuffle(q.o.map(function (_, i) { return i; })); }
+        order[id] = q.type === 'tf' ? [0, 1] : q.o.map(function (_, i) { return i; });
       });
-      return { ids: shuffle(ids), order: order, i: 0, answers: {}, done: false };
+      return order;
+    }
+
+    function normalizeSession(sessionToNormalize) {
+      if (!sessionToNormalize || sessionToNormalize.orderVersion === 2) return;
+      sessionToNormalize.ids = fixedIds(sessionToNormalize.ids || []);
+      sessionToNormalize.order = fixedOptionOrder(sessionToNormalize.ids);
+      sessionToNormalize.orderVersion = 2;
+      if (!sessionToNormalize.done && sessionToNormalize.ids.length) {
+        var firstUnanswered = sessionToNormalize.ids.findIndex(function (id) {
+          return sessionToNormalize.answers[id] == null;
+        });
+        sessionToNormalize.i = firstUnanswered === -1 ? sessionToNormalize.ids.length - 1 : firstUnanswered;
+      }
+      writeJSON(K_SESSION, sessionToNormalize);
+    }
+
+    function newSession(ids) {
+      ids = fixedIds(ids);
+      return {
+        ids: ids,
+        order: fixedOptionOrder(ids),
+        orderVersion: 2,
+        i: 0,
+        answers: {},
+        done: false
+      };
     }
 
     function startQuiz(ids, label) {
