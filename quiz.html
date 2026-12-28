@@ -550,6 +550,14 @@ body { min-height: 100vh; }
 .q-pdf-download { color: var(--q-accent); font-size: 13px; font-weight: 700; white-space: nowrap; }
 @media (min-width: 560px) { .q-pdf-wrap { padding-left: 22px; padding-right: 22px; } }
 
+/* visits counter */
+.q-visits { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--q-card); border: 1px solid var(--q-line); border-radius: var(--q-radius); padding: 12px 14px; margin: 0 0 20px; }
+.q-visits-main { display: flex; align-items: baseline; gap: 8px; }
+.q-visits-num { font-size: 20px; font-weight: 800; color: var(--q-accent); font-variant-numeric: tabular-nums; }
+.q-visits-lbl { font-size: 13px; color: var(--q-ink-2); }
+.q-visits-link { font-size: 12.5px; font-weight: 700; color: var(--q-accent); text-decoration: none; white-space: nowrap; }
+.q-visits-link:hover { text-decoration: underline; }
+
 /* top bar menu */
 .q-topbar { position: relative; }
 .q-menu {
@@ -1573,6 +1581,31 @@ mountQuiz(document.getElementById('quiz-root'), window.QUIZ, {});
     </nav>
   </div>
 </section>
+<section class="q-pdf-wrap" dir="rtl" aria-label="عدد زيارات الكويز">
+  <div class="q-visits">
+    <div class="q-visits-main">
+      <span class="q-visits-num" id="q-visits-n">—</span>
+      <span class="q-visits-lbl">زيارة للكويز</span>
+    </div>
+    <a class="q-visits-link" href="stats.html">الأرقام كاملة</a>
+  </div>
+</section>
+<script>
+(function () {
+  var NS = 'kazem-mohammed.github.io';
+  var API = 'https://abacus.jasoncameron.dev';
+  var n = document.getElementById('q-visits-n');
+  var day = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+  function hit(key) {
+    return fetch(API + '/hit/' + NS + '/' + key + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); });
+  }
+  hit('quiz-' + day).catch(function () {});
+  hit('quiz-total').then(function (d) {
+    if (d && d.value != null) n.textContent = new Intl.NumberFormat('en-US').format(d.value);
+  }).catch(function () {});
+})();
+</script>
 <script data-goatcounter="https://kazem-quiz.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

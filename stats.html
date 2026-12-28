@@ -212,6 +212,27 @@ html, body {
   font-size: 13px;
   line-height: 1.6;
 }
+.s-how { padding: 6px 14px; }
+.s-how-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--q-ink-2);
+  border-bottom: 1px solid var(--q-line);
+}
+.s-how-row:last-child { border-bottom: 0; }
+.s-how-row b { color: var(--q-ink); }
+.s-how-dot {
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: var(--q-accent);
+}
 .s-skel { color: #c3ccc6; }
 </style>
 </head>
@@ -228,7 +249,7 @@ html, body {
   </div>
 
   <div class="s-card s-total">
-    <div class="s-label">إجمالي الزيارات</div>
+    <div class="s-label">إجمالي زيارات الكويز</div>
     <div class="s-big" id="total">—</div>
     <div class="s-big-unit" id="total-unit">زيارة من أول ما الصفحة نزلت</div>
   </div>
@@ -249,9 +270,11 @@ html, body {
     <div class="s-bars" id="bars"></div>
   </div>
 
-  <h2 class="s-h2">أعلى الصفحات</h2>
-  <div class="s-card s-pages" id="pages">
-    <div class="s-empty">بنحمّل الأرقام…</div>
+  <h2 class="s-h2">إزاي الرقم بيزيد</h2>
+  <div class="s-card s-how" id="how">
+    <div class="s-how-row"><span class="s-how-dot"></span><span>كل مرة حد يفتح صفحة الكويز، الرقم بيزيد <b>١</b> — حتى لو نفس الشخص فتحها تاني.</span></div>
+    <div class="s-how-row"><span class="s-how-dot"></span><span>الأرقام بتتحدّث <b>لحظة بلحظة</b>، مش كل ساعة.</span></div>
+    <div class="s-how-row"><span class="s-how-dot"></span><span>العدّاد بيسجّل <b>عدد بس</b>: مفيش IP ولا أسماء ولا كوكيز.</span></div>
   </div>
 
   <p class="s-note" id="note" hidden></p>
@@ -261,20 +284,48 @@ html, body {
 
 <script>
 (function () {
+  var NS = 'kazem-mohammed.github.io';
+  var API = 'https://abacus.jasoncameron.dev';
+  var TZ = 'Africa/Cairo';
   var DAYS = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
   var nf = new Intl.NumberFormat('en-US');
 
   function fmt(n) { return nf.format(n); }
 
-  function pageName(path, title) {
-    var p = String(path || '').split('?')[0].split('#')[0];
-    var parts = p.split('/').filter(Boolean);
-    var last = parts.length ? parts[parts.length - 1] : '';
-    if (!last || last === 'index.html') return 'الرئيسية';
-    if (last === 'quiz.html') return 'صفحة الكويز';
-    if (last === 'stats.html') return 'صفحة الإحصائيات';
-    if (/\.pdf$/i.test(last)) return 'ملفات المذاكرة';
-    return title || last;
+  function todayKey() {
+    try {
+      return new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+    } catch (e) {
+      return new Date().toISOString().slice(0, 10);
+    }
+  }
+
+  function addDays(ymd, delta) {
+    var p = String(ymd).split('-');
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    d.setUTCDate(d.getUTCDate() + delta);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function lastDays(n) {
+    var t = todayKey();
+    var out = [];
+    for (var i = n - 1; i >= 0; i--) out.push(addDays(t, -i));
+    return out;
+  }
+
+  function url(path) {
+    return API + path + (path.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now();
+  }
+
+  function getCount(key) {
+    return fetch(url('/get/' + NS + '/' + key), { cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 404) return 0;          // counter not created yet
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (j) { return Number(j && j.value) || 0; });
   }
 
   function el(tag, cls, text) {
@@ -286,6 +337,7 @@ html, body {
 
   function setNum(id, v) {
     var n = document.getElementById(id);
+    if (!n) return;
     if (v == null) { n.textContent = '—'; return; }
     n.textContent = fmt(v);
   }
@@ -310,64 +362,30 @@ html, body {
       fill.style.height = h + 'px';
       track.appendChild(fill);
       col.appendChild(track);
-      var dt = new Date(d.date + 'T12:00:00');
-      var label = isNaN(dt.getTime()) ? d.date : DAYS[dt.getDay()] + ' ' + dt.getDate();
+      var dt = new Date(d.date + 'T12:00:00Z');
+      var label = isNaN(dt.getTime()) ? d.date : DAYS[dt.getUTCDay()] + ' ' + dt.getUTCDate();
       col.appendChild(el('div', 's-bar-day', label));
       bars.appendChild(col);
     });
   }
 
-  function mergePages(pages) {
-    var out = [];
-    var byName = {};
-    (pages || []).forEach(function (p) {
-      var name = pageName(p.path, p.title);
-      if (byName[name] == null) {
-        byName[name] = { name: name, count: 0 };
-        out.push(byName[name]);
-      }
-      byName[name].count += (p.count || 0);
-    });
-    out.sort(function (a, b) { return b.count - a.count; });
-    return out.slice(0, 6);
-  }
-
-  function renderPages(rawPages) {
-    var box = document.getElementById('pages');
-    box.innerHTML = '';
-    var pages = mergePages(rawPages);
-    if (!pages.length) {
-      box.appendChild(el('div', 's-empty', 'لسه مفيش زيارات مسجّلة'));
-      return;
-    }
-    var max = 0;
-    pages.forEach(function (p) { if (p.count > max) max = p.count; });
-    if (max <= 0) max = 1;
-    pages.forEach(function (p, i) {
-      var row = el('div', 's-page');
-      row.appendChild(el('div', 's-page-rank', String(i + 1)));
-      var main = el('div', 's-page-main');
-      main.appendChild(el('div', 's-page-name', p.name));
-      var bar = el('div', 's-page-bar');
-      var fill = el('div', 's-page-fill');
-      fill.style.width = Math.max(4, Math.round((p.count / max) * 100)) + '%';
-      bar.appendChild(fill);
-      main.appendChild(bar);
-      row.appendChild(main);
-      row.appendChild(el('div', 's-page-n', fmt(p.count)));
-      box.appendChild(row);
-    });
-  }
-
-  function renderFoot(data) {
+  function renderFoot() {
     var foot = document.getElementById('foot');
-    if (!data || !data.generated_at) { foot.textContent = 'آخر تحديث: —'; return; }
-    var d = new Date(data.generated_at);
-    if (isNaN(d.getTime())) { foot.textContent = 'آخر تحديث: —'; return; }
-    var opts = { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Cairo' };
+    var now = new Date();
     var s;
-    try { s = d.toLocaleString('ar-EG', opts); } catch (e) { s = d.toISOString(); }
-    foot.textContent = 'آخر تحديث: ' + s + ' بتوقيت القاهرة — بيتحدّث لوحده كل ساعة.';
+    try {
+      s = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', timeZone: TZ });
+    } catch (e) {
+      s = now.toISOString().slice(11, 16);
+    }
+    foot.textContent = 'آخر تحديث: ' + s + ' بتوقيت القاهرة — الأرقام بتتحدّث لحظة بلحظة.';
+  }
+
+  function note(msg) {
+    var n = document.getElementById('note');
+    if (!msg) { n.hidden = true; n.textContent = ''; return; }
+    n.textContent = msg;
+    n.hidden = false;
   }
 
   function render(data) {
@@ -375,40 +393,38 @@ html, body {
     setNum('today', data.today);
     setNum('week', data.last7);
     renderChart(data.days);
-    renderPages(data.pages);
-    renderFoot(data);
-    if (data.note) {
-      var n = document.getElementById('note');
-      n.textContent = data.note;
-      n.hidden = false;
-    }
+    renderFoot();
   }
 
   function fail(msg) {
-    var pages = document.getElementById('pages');
-    pages.innerHTML = '';
-    pages.appendChild(el('div', 's-empty', msg));
     document.getElementById('bars').innerHTML = '';
     document.getElementById('bars').appendChild(el('div', 's-empty', '—'));
+    setNum('total', null);
+    setNum('today', null);
+    setNum('week', null);
+    note(msg);
   }
 
   function load() {
-    fetch('stats.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      })
-      .then(function (data) {
-        if (!data || data.total == null) { fail('الأرقام لسه بتتجهّز، جرّب تحديث الصفحة بعد شوية.'); return; }
-        render(data);
+    var days = lastDays(7);
+    var jobs = [getCount('quiz-total')].concat(days.map(function (d) { return getCount('quiz-' + d); }));
+
+    Promise.all(jobs)
+      .then(function (vals) {
+        var total = vals[0];
+        var dayVals = vals.slice(1).map(function (v, i) { return { date: days[i], count: v }; });
+        var today = dayVals[dayVals.length - 1].count;
+        var last7 = dayVals.reduce(function (a, b) { return a + b.count; }, 0);
+        if (total < last7) total = last7;
+        render({ total: total, today: today, last7: last7, days: dayVals });
       })
       .catch(function () {
-        fail('مش قادر أجيب الأرقام دلوقتي. جرّب تحديث الصفحة.');
-        renderFoot(null);
+        fail('مش قادر أجيب الأرقام دلوقتي. جرّب تحديث الصفحة بعد شوية.');
       });
   }
 
   load();
+  setInterval(load, 60000);
 })();
 </script>
 </body>
