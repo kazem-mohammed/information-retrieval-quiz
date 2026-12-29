@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-29T13:38:25Z",
+  "generated_at": "2026-12-29T21:16:12Z",
   "timezone": "Africa/Cairo",
-  "total": 89,
-  "today": 19,
-  "last7": 89,
+  "total": 121,
+  "today": 51,
+  "last7": 121,
   "days": [
     {
       "date": "2026-12-23",
@@ -31,14 +31,14 @@
     },
     {
       "date": "2026-12-29",
-      "count": 19
+      "count": 51
     }
   ],
   "pages": [
     {
       "path": "/information-retrieval-quiz/quiz.html",
       "title": "كويز نظم حفظ واسترجاع المعلومات",
-      "count": 83
+      "count": 115
     },
     {
       "path": "/information-retrieval-quiz/quiz.html?probe=fix1",
