@@ -1,14 +1,10 @@
 {
-  "generated_at": "2026-12-30T17:43:45Z",
+  "generated_at": "2026-12-30T23:42:34Z",
   "timezone": "Africa/Cairo",
   "total": 176,
-  "today": 52,
+  "today": 0,
   "last7": 176,
   "days": [
-    {
-      "date": "2026-12-24",
-      "count": 0
-    },
     {
       "date": "2026-12-25",
       "count": 0
@@ -32,6 +28,10 @@
     {
       "date": "2026-12-30",
       "count": 52
+    },
+    {
+      "date": "2026-12-31",
+      "count": 0
     }
   ],
   "pages": [
